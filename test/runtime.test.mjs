@@ -293,6 +293,29 @@ test('the router key is attached only to router requests', async () => {
   assert.ok(events.some((event) => event.type === 'router.request' && event.host === 'router.example'));
 });
 
+test('only Anthropic routers get the direct-browser header', async () => {
+  const seen = [];
+  const route = (init) => {
+    seen.push(init.headers);
+    return { choices: [{ message: { content: 'ok' } }] };
+  };
+  const actions = {};
+  const { runtime } = buildRuntime({
+    actions,
+    routes: { 'https://api.anthropic.com/v1/chat/completions': route, 'https://api.openai.com/v1/chat/completions': route }
+  });
+  await runtime.ready;
+
+  runtime.saveSettings({ baseUrl: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', key: SECRET });
+  assert.equal(await runtime.send('hi'), 'ok');
+  assert.equal(seen[0]['anthropic-dangerous-direct-browser-access'], 'true');
+  assert.equal(seen[0].authorization, `Bearer ${SECRET}`);
+
+  runtime.saveSettings({ baseUrl: 'https://api.openai.com/v1', model: 'gpt-test', key: SECRET });
+  assert.equal(await runtime.send('hi'), 'ok');
+  assert.equal('anthropic-dangerous-direct-browser-access' in seen[1], false);
+});
+
 test('run_audit prompts once per origin and remembers a denial', async () => {
   const prompts = [];
   const actionCalls = [];

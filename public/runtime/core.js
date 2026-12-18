@@ -367,13 +367,18 @@ export function createRuntime({
 
     let response;
     try {
+      const headers = {
+        'content-type': 'application/json',
+        accept: 'application/json',
+        authorization: `Bearer ${saved.key}`
+      };
+      // Anthropic's OpenAI-compatible endpoint refuses browser CORS preflights without this opt-in.
+      if (new URL(routerUrl).hostname === 'api.anthropic.com') {
+        headers['anthropic-dangerous-direct-browser-access'] = 'true';
+      }
       response = await fetchImpl(`${routerUrl}/chat/completions`, {
         method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          accept: 'application/json',
-          authorization: `Bearer ${saved.key}`
-        },
+        headers,
         body: JSON.stringify({ model, messages, ...(tools?.length ? { tools, tool_choice: 'auto' } : {}) })
       });
     } catch {

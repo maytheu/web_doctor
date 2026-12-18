@@ -30,8 +30,10 @@ export function createPanel({ mount }) {
   chatInput.autocomplete = 'off';
   chatInput.placeholder = 'Is example.com conformant?';
   chatInput.required = true;
+  chatInput.setAttribute('data-agent-check', 'input');
   const sendButton = node('button', '', 'Send');
   sendButton.type = 'submit';
+  sendButton.setAttribute('data-agent-check', 'send');
   chatForm.append(chatLabel, chatInput, sendButton);
 
   const status = node('p', 'runtime-status');
@@ -61,11 +63,13 @@ export function createPanel({ mount }) {
   keyInput.type = 'password';
   keyInput.autocomplete = 'off';
   keyInput.spellcheck = false;
+  keyInput.setAttribute('data-agent-check', 'key');
   keyLabel.append(keyInput);
 
   const settingsActions = node('div', 'runtime-settings-actions');
   const saveButton = node('button', '', 'Save');
   saveButton.type = 'submit';
+  saveButton.setAttribute('data-agent-check', 'key-save');
   const clearButton = node('button', 'secondary', 'Remove key');
   clearButton.type = 'button';
   settingsActions.append(saveButton, clearButton);
